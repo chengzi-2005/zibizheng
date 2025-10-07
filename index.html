@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>恐龙伙伴 - 自闭症儿童语言训练系统</title>
+    <!-- 引入Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <!-- 配置Tailwind自定义颜色和字体 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4F7942', // 自然绿色，给人安心感
+                        secondary: '#F9A826', // 温暖的黄色，吸引注意力
+                        accent: '#8E24AA', // 柔和的紫色，激发兴趣
+                        light: '#F5F5F5', // 浅灰色背景，不刺眼
+                        dark: '#333333' // 深灰色文字，易读
+                    },
+                    fontFamily: {
+                        rounded: ['Comic Sans MS', 'Bubblegum Sans', 'cursive'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <!-- 自定义工具类 -->
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .dino-shadow {
+                filter: drop-shadow(0 10px 8px rgb(0 0 0 / 0.2));
+            }
+            .button-bounce {
+                transition: transform 0.2s;
+            }
+            .button-bounce:hover {
+                transform: scale(1.05);
+            }
+            .button-bounce:active {
+                transform: scale(0.95);
+            }
+            .component-hover {
+                transition: all 0.3s ease;
+            }
+            .component-hover:hover {
+                transform: scale(1.05);
+                box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            }
+        }
+    </style>
+    
+    <style>
+        /* 全局动画定义 */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .float-animation {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        /* 声音波形动画 */
+        .sound-wave {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            height: 20px;
+        }
+        
+        .sound-bar {
+            width: 3px;
+            background-color: #4F7942;
+            border-radius: 2px;
+            animation: sound 1s infinite ease-in-out;
+        }
+        
+        @keyframes sound {
+            0%, 100% { height: 6px; }
+            50% { height: 20px; }
+        }
+        
+        /* 角色切换动画 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        
+        .dino-fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+        
+        /* 环绕布局容器 */
+        .surround-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            aspect-ratio: 1/1;
+            margin: 0 auto;
+        }
+        
+        /* 响应式环绕布局 */
+        @media (max-width: 768px) {
+            .surround-container {
+                aspect-ratio: 1/1.4;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-green-50 to-blue-50 font-rounded text-dark min-h-screen overflow-x-hidden">
+    <!-- 顶部导航栏 -->
+    <header class="bg-primary text-white shadow-md">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <i class="fa fa-dragon text-2xl" aria-hidden="true"></i>
+                <h1 class="text-xl md:text-2xl font-bold">恐龙伙伴</h1>
+            </div>
+            <div class="flex gap-4">
+                <button id="settingsBtn" class="p-2 rounded-full hover:bg-primary-700 transition-colors">
+                    <i class="fa fa-cog" aria-hidden="true"></i>
+                </button>
+                <button id="helpBtn" class="p-2 rounded-full hover:bg-primary-700 transition-colors">
+                    <i class="fa fa-question-circle" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="container mx-auto px-4 py-6">
+        <!-- 欢迎消息 -->
+        <div class="text-center mb-2 md:mb-6">
+            <h2 class="text-[clamp(1.5rem,3vw,2rem)] font-bold text-primary mb-2">你好呀！我是<span id="dinoName">奶龙</span></h2>
+            <p class="text-lg text-gray-600">让我们一起学习说话吧！</p>
+        </div>
+        
+        <!-- 环绕式布局容器 -->
+        <div class="surround-container mb-8">
+            <!-- 中心：恐龙角色 -->
+            <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-1/2 md:w-2/5 aspect-square z-10">
+                <div class="relative w-full h-full flex items-center justify-center">
+                    <!-- 恐龙图像 -->
+                    <img id="dinoImage" src="奶龙.png" alt="可爱的奶龙形象" 
+                         class="w-full h-full object-contain dino-shadow float-animation">
+                    
+                    <!-- 恐龙对话气泡 -->
+                    <div id="dinoSpeech" class="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/3 bg-white p-3 md:p-4 rounded-3xl shadow-lg max-w-[120px] md:max-w-xs">
+                        <p class="text-center text-sm md:text-base">你好！能和我说说话吗？</p>
+                        <div class="absolute -bottom-3 left-1/2 transform -translate-x-1/2 w-6 h-6 bg-white rotate-45"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 上方组件：录音功能 -->
+            <div class="absolute top-[2%] left-1/2 transform -translate-x-1/2 w-2/5 md:w-1/3 bg-white rounded-3xl shadow-lg p-3 component-hover z-20">
+                <h3 class="text-center font-bold text-primary mb-2 text-sm md:text-base">和恐龙对话</h3>
+                
+                <!-- 录音按钮 -->
+                <div class="flex justify-center mb-2">
+                    <button id="recordBtn" class="w-12 h-12 md:w-16 md:h-16 bg-secondary rounded-full flex items-center justify-center shadow-lg button-bounce">
+                        <i class="fa fa-microphone text-white text-xl md:text-2xl" aria-hidden="true"></i>
+                    </button>
+                </div>
+                
+                <!-- 声音指示器 (默认隐藏) -->
+                <div id="soundIndicator" class="sound-wave hidden justify-center mb-1">
+                    <div class="sound-bar"></div>
+                    <div class="sound-bar"></div>
+                    <div class="sound-bar"></div>
+                    <div class="sound-bar"></div>
+                    <div class="sound-bar"></div>
+                </div>
+                
+                <!-- 最近语音记录 -->
+                <div id="recentSpeech" class="bg-gray-100 rounded-2xl p-2 min-h-[30px] flex items-center justify-center text-gray-500 text-xs text-center">
+                    点击麦克风说话
+                </div>
+            </div>
+            
+            <!-- 右侧组件：游戏一 - 模仿声音 -->
+            <div class="absolute top-1/3 right-[5%] transform translate-x-1/4 md:translate-x-0 w-28 md:w-36 bg-white rounded-3xl shadow-lg p-3 component-hover z-20 game-card" data-game="imitate-sound.html">
+                <div class="flex flex-col items-center text-center">
+                    <div class="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mb-2">
+                        <i class="fa fa-volume-up text-primary text-xl" aria-hidden="true"></i>
+                    </div>
+                    <h4 class="text-sm md:text-base font-bold">模仿声音</h4>
+                    <p class="text-xs text-gray-500 mt-1">跟着恐龙学发声</p>
+                </div>
+            </div>
+            
+            <!-- 下方组件：进度与成就 -->
+            <div class="absolute bottom-[5%] left-1/2 transform -translate-x-1/2 w-3/5 md:w-2/5 bg-white rounded-3xl shadow-lg p-4 component-hover z-20">
+                <h3 class="text-center font-bold text-primary mb-3">我的成就</h3>
+                
+                <div class="flex flex-col md:flex-row items-center justify-between gap-2">
+                    <!-- 进度条 -->
+                    <div class="w-full md:w-2/3">
+                        <div class="flex justify-between mb-1 text-xs">
+                            <span>本周进度</span>
+                            <span>6/10 任务</span>
+                        </div>
+                        <div class="h-4 bg-gray-200 rounded-full overflow-hidden">
+                            <div class="h-full bg-accent rounded-full" style="width: 60%"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- 奖励徽章 -->
+                    <div class="flex gap-2">
+                        <div class="w-8 h-8 bg-yellow-100 rounded-full flex items-center justify-center pulse-animation">
+                            <i class="fa fa-star text-yellow-500 text-sm" aria-hidden="true"></i>
+                        </div>
+                        <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                            <i class="fa fa-trophy text-blue-500 text-sm" aria-hidden="true"></i>
+                        </div>
+                        <div class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
+                            <i class="fa fa-medal text-green-500 text-sm" aria-hidden="true"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 左侧组件：游戏二 - 认识物品 -->
+            <div class="absolute top-1/3 left-[5%] transform -translate-x-1/4 md:translate-x-0 w-28 md:w-36 bg-white rounded-3xl shadow-lg p-3 component-hover z-20 game-card" data-game="recognize-objects.html">
+                <div class="flex flex-col items-center text-center">
+                    <div class="w-12 h-12 bg-secondary/10 rounded-full flex items-center justify-center mb-2">
+                        <i class="fa fa-object-group text-secondary text-xl" aria-hidden="true"></i>
+                    </div>
+                    <h4 class="text-sm md:text-base font-bold">认识物品</h4>
+                    <p class="text-xs text-gray-500 mt-1">学习物品名称</p>
+                </div>
+            </div>
+            
+            <!-- 右下方组件：游戏三 - 简单对话 -->
+            <div class="absolute bottom-1/3 right-[8%] transform translate-x-1/4 md:translate-x-0 w-28 md:w-36 bg-white rounded-3xl shadow-lg p-3 component-hover z-20 game-card" data-game="simple-conversation.html">
+                <div class="flex flex-col items-center text-center">
+                    <div class="w-12 h-12 bg-accent/10 rounded-full flex items-center justify-center mb-2">
+                        <i class="fa fa-comments text-accent text-xl" aria-hidden="true"></i>
+                    </div>
+                    <h4 class="text-sm md:text-base font-bold">简单对话</h4>
+                    <p class="text-xs text-gray-500 mt-1">和恐龙聊天</p>
+                </div>
+            </div>
+            
+            <!-- 左下方组件：角色切换 -->
+            <div class="absolute bottom-1/3 left-[8%] transform -translate-x-1/4 md:translate-x-0 w-28 md:w-36 bg-white rounded-3xl shadow-lg p-3 component-hover z-20">
+                <h4 class="text-center text-sm md:text-base font-bold mb-2">换个恐龙朋友</h4>
+                <div class="flex justify-center gap-3">
+                    <button id="prevDino" class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center shadow-md">
+                        <i class="fa fa-chevron-left text-primary" aria-hidden="true"></i>
+                    </button>
+                    <button id="nextDino" class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center shadow-md">
+                        <i class="fa fa-chevron-right text-primary" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <div class="flex justify-center mt-2 gap-1" id="dinoIndicators">
+                    <!-- 指示器将通过JS动态生成 -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 底部导航 -->
+    <footer class="bg-primary text-white py-4 mt-auto">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-2 md:mb-0">
+                    <p>恐龙伙伴 © 2023 - 自闭症儿童语言训练系统</p>
+                </div>
+                <div class="flex gap-4 text-sm">
+                    <a href="#" class="hover:text-secondary transition-colors">使用指南</a>
+                    <a href="#" class="hover:text-secondary transition-colors">关于我们</a>
+                    <a href="#" class="hover:text-secondary transition-colors">联系支持</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 设置模态框 (默认隐藏) -->
+    <div id="settingsModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-3xl p-6 max-w-md w-full mx-4">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-2xl font-bold text-primary">设置</h3>
+                <button id="closeSettingsBtn" class="text-gray-500 hover:text-gray-700">
+                    <i class="fa fa-times text-xl" aria-hidden="true"></i>
+                </button>
+            </div>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block mb-2">声音大小</label>
+                    <input type="range" min="0" max="100" value="80" class="w-full accent-primary">
+                </div>
+                
+                <div>
+                    <label class="block mb-2">恐龙选择</label>
+                    <div class="grid grid-cols-3 gap-2" id="dinoSelectorGrid">
+                        <!-- 恐龙选择器将通过JS动态生成 -->
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="flex items-center gap-2">
+                        <input type="checkbox" checked class="accent-primary">
+                        <span>开启声音反馈</span>
+                    </label>
+                </div>
+                
+                <div>
+                    <label class="flex items-center gap-2">
+                        <input type="checkbox" checked class="accent-primary">
+                        <span>显示文字提示</span>
+                    </label>
+                </div>
+            </div>
+            
+            <button class="mt-6 w-full bg-primary text-white py-3 rounded-xl font-bold hover:bg-primary/90 transition-colors">
+                保存设置
+            </button>
+        </div>
+    </div>
+
+    <!-- 帮助模态框 (默认隐藏) -->
+    <div id="helpModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-3xl p-6 max-w-md w-full mx-4 max-h-[80vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-2xl font-bold text-primary">使用帮助</h3>
+                <button id="closeHelpBtn" class="text-gray-500 hover:text-gray-700">
+                    <i class="fa fa-times text-xl" aria-hidden="true"></i>
+                </button>
+            </div>
+            
+            <div class="space-y-4">
+                <div>
+                    <h4 class="text-xl font-bold mb-2">如何开始对话？</h4>
+                    <p>点击恐龙上方的麦克风按钮，对着设备说话，恐龙会回应你哦！</p>
+                </div>
+                
+                <div>
+                    <h4 class="text-xl font-bold mb-2">如何更换恐龙？</h4>
+                    <p>点击恐龙左下方的箭头按钮，可以切换不同的恐龙朋友。</p>
+                </div>
+                
+                <div>
+                    <h4 class="text-xl font-bold mb-2">小游戏怎么玩？</h4>
+                    <p>点击恐龙周围的游戏卡片进入不同的语言训练游戏。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 页面加载完成后执行
+        document.addEventListener('DOMContentLoaded', function() {
+            // 恐龙角色数据
+            const characters = [
+                {
+                    id: 1,
+                    name: "奶龙",
+                    alt: "可爱的奶龙形象",
+                    greeting: "你好呀！我是奶龙，很高兴认识你！",
+                    image: "奶龙.png"
+                },
+                {
+                    id: 2,
+                    name: "霸王龙",
+                    alt: "凶猛的霸王龙形象",
+                    greeting: "吼~ 我是霸王龙，跟我一起学习吧！",
+                    image: "霸王龙.png"
+                },
+                {
+                    id: 3,
+                    name: "腕龙",
+                    alt: "长长的脖子的腕龙形象",
+                    greeting: "你好！我是腕龙，我们做朋友吧！",
+                    image: "腕龙.png"
+                },
+                {
+                    id: 4,
+                    name: "三角龙",
+                    alt: "头上有三只角的三角龙形象",
+                    greeting: "我是三角龙，很高兴见到你！",
+                    image: "三角龙.png"
+                },
+                {
+                    id: 5,
+                    name: "副栉龙",
+                    alt: "头上有头冠的副栉龙形象",
+                    greeting: "我是副栉龙，我们一起说话吧！",
+                    image: "副栉龙.png"
+                },
+                {
+                    id: 6,
+                    name: "翼龙",
+                    alt: "会飞的翼龙形象",
+                    greeting: "我是翼龙，想和我一起飞翔吗？",
+                    image: "翼龙.png"
+                },
+                {
+                    id: 7,
+                    name: "苍龙",
+                    alt: "水中的苍龙形象",
+                    greeting: "我是苍龙，来自海洋的朋友！",
+                    image: "苍龙.png"
+                },
+                {
+                    id: 8,
+                    name: "甲龙",
+                    alt: "身上有硬壳的甲龙形象",
+                    greeting: "我是甲龙，我的盔甲很坚硬哦！",
+                    image: "甲龙.png"
+                },
+                {
+                    id: 9,
+                    name: "双脊龙",
+                    alt: "头上有两个头冠的双脊龙形象",
+                    greeting: "我是双脊龙，跟我学说话吧！",
+                    image: "双脊龙.png"
+                }
+            ];
+            
+            // 从localStorage获取上次选中的恐龙索引，如果没有则使用0
+            let currentCharIndex = parseInt(localStorage.getItem('selectedDinoIndex')) || 0;
+            // 确保索引在有效范围内
+            if (isNaN(currentCharIndex) || currentCharIndex < 0 || currentCharIndex >= characters.length) {
+                currentCharIndex = 0;
+            }
+            
+            // 获取DOM元素
+            const recordBtn = document.getElementById('recordBtn');
+            const soundIndicator = document.getElementById('soundIndicator');
+            const recentSpeech = document.getElementById('recentSpeech');
+            const dinoSpeech = document.getElementById('dinoSpeech');
+            const dinoImage = document.getElementById('dinoImage');
+            const dinoName = document.getElementById('dinoName');
+            const prevDinoBtn = document.getElementById('prevDino');
+            const nextDinoBtn = document.getElementById('nextDino');
+            const dinoIndicators = document.getElementById('dinoIndicators');
+            const dinoSelectorGrid = document.getElementById('dinoSelectorGrid');
+            
+            // 设置相关元素
+            const settingsBtn = document.getElementById('settingsBtn');
+            const settingsModal = document.getElementById('settingsModal');
+            const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+            
+            // 帮助相关元素
+            const helpBtn = document.getElementById('helpBtn');
+            const helpModal = document.getElementById('helpModal');
+            const closeHelpBtn = document.getElementById('closeHelpBtn');
+            
+            // 游戏卡片
+            const gameCards = document.querySelectorAll('.game-card');
+            
+            // 录音状态变量
+            let isRecording = false;
+            
+            // 初始化恐龙指示器和选择器
+            function initDinoSelectors() {
+                // 清空现有内容
+                dinoIndicators.innerHTML = '';
+                dinoSelectorGrid.innerHTML = '';
+                
+                // 为每个恐龙创建指示器和选择器
+                characters.forEach((character, index) => {
+                    // 创建指示器
+                    const indicator = document.createElement('div');
+                    indicator.className = `w-2 h-2 rounded-full ${index === currentCharIndex ? 'bg-primary' : 'bg-gray-300'}`;
+                    dinoIndicators.appendChild(indicator);
+                    
+                    // 创建选择器按钮
+                    const selector = document.createElement('button');
+                    selector.className = `border-2 rounded-lg p-2 dino-selector ${index === currentCharIndex ? 'border-primary' : 'border-transparent hover:border-primary'}`;
+                    selector.dataset.index = index;
+                    
+                    const img = document.createElement('img');
+                    img.src = character.image;
+                    img.alt = character.alt;
+                    img.className = 'w-full h-auto';
+                    
+                    selector.appendChild(img);
+                    dinoSelectorGrid.appendChild(selector);
+                    
+                    // 添加点击事件
+                    selector.addEventListener('click', function() {
+                        const idx = parseInt(this.dataset.index);
+                        currentCharIndex = idx;
+                        updateCharDisplay(currentCharIndex);
+                    });
+                });
+            }
+            
+            // 更新角色显示并保存到localStorage
+            function updateCharDisplay(index) {
+                // 保存选中的恐龙索引到localStorage
+                localStorage.setItem('selectedDinoIndex', index.toString());
+                
+                const character = characters[index];
+                // 移除动画类
+                dinoImage.classList.remove('dino-fade-in');
+                // 触发重绘
+                void dinoImage.offsetWidth;
+                // 更新属性
+                dinoImage.src = character.image;
+                dinoImage.alt = character.alt;
+                dinoName.textContent = character.name;
+                dinoSpeech.querySelector('p').textContent = character.greeting;
+                // 添加动画类
+                dinoImage.classList.add('dino-fade-in');
+                
+                // 更新角色指示器
+                const indicators = dinoIndicators.querySelectorAll('div');
+                indicators.forEach((indicator, i) => {
+                    if (i === index) {
+                        indicator.classList.remove('bg-gray-300');
+                        indicator.classList.add('bg-primary');
+                    } else {
+                        indicator.classList.remove('bg-primary');
+                        indicator.classList.add('bg-gray-300');
+                    }
+                });
+                
+                // 更新设置中的选中状态
+                const selectors = document.querySelectorAll('.dino-selector');
+                selectors.forEach((selector, i) => {
+                    if (i === index) {
+                        selector.classList.add('border-primary');
+                        selector.classList.remove('border-transparent');
+                    } else {
+                        selector.classList.remove('border-primary');
+                        selector.classList.add('border-transparent');
+                    }
+                });
+            }
+            
+            // 初始化恐龙选择器和显示
+            initDinoSelectors();
+            updateCharDisplay(currentCharIndex);
+            
+            // 角色切换按钮事件
+            prevDinoBtn.addEventListener('click', function() {
+                currentCharIndex = (currentCharIndex - 1 + characters.length) % characters.length;
+                updateCharDisplay(currentCharIndex);
+            });
+            
+            nextDinoBtn.addEventListener('click', function() {
+                currentCharIndex = (currentCharIndex + 1) % characters.length;
+                updateCharDisplay(currentCharIndex);
+            });
+            
+            // 游戏卡片点击事件 - 确保跳转前保存当前选择
+            gameCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    // 显式保存当前选择的恐龙索引
+                    localStorage.setItem('selectedDinoIndex', currentCharIndex.toString());
+                    
+                    // 获取游戏页面URL并跳转
+                    const gameUrl = this.dataset.game;
+                    if (gameUrl) {
+                        window.location.href = gameUrl;
+                    }
+                });
+            });
+            
+            // 录音按钮点击事件
+            recordBtn.addEventListener('click', function() {
+                if (!isRecording) {
+                    // 开始录音
+                    startRecording();
+                } else {
+                    // 停止录音
+                    stopRecording();
+                }
+            });
+            
+            // 开始录音函数
+            function startRecording() {
+                isRecording = true;
+                recordBtn.classList.remove('bg-secondary');
+                recordBtn.classList.add('bg-red-500', 'pulse-animation');
+                soundIndicator.classList.remove('hidden');
+                soundIndicator.classList.add('flex');
+                recentSpeech.textContent = "正在聆听...";
+                
+                // 角色提示动画
+                dinoSpeech.querySelector('p').textContent = "请说话吧，我在听呢！";
+            }
+            
+            // 停止录音函数
+            function stopRecording() {
+                isRecording = false;
+                recordBtn.classList.remove('bg-red-500', 'pulse-animation');
+                recordBtn.classList.add('bg-secondary');
+                soundIndicator.classList.remove('flex');
+                soundIndicator.classList.add('hidden');
+                
+                // 模拟识别到的语音
+                const sampleTexts = [
+                    "你好，恐龙",
+                    "我喜欢你",
+                    "今天天气真好",
+                    "我们一起玩吧",
+                    "这是什么"
+                ];
+                const randomText = sampleTexts[Math.floor(Math.random() * sampleTexts.length)];
+                recentSpeech.textContent = `"${randomText}"`;
+                
+                // 角色回应语料库
+                const responses = [
+                    ["你说得真好！", "很高兴听到你说话！", "再跟我说一遍好吗？", "太棒了！"],
+                    ["吼~ 说得不错！", "很好！再来一句！", "霸王龙喜欢你的声音！", "真棒！"],
+                    ["你说得很清楚！", "腕龙很开心！", "再来一次吧！", "真好听！"],
+                    ["三角龙为你鼓掌！", "说得真好！", "继续加油哦！", "太棒了！"],
+                    ["你的声音真好听！", "副栉龙也想试试！", "说得不错！", "再来一句！"],
+                    ["飞翔般的感觉！", "说得真好！", "翼龙为你点赞！", "继续努力！"],
+                    ["像海洋一样流畅！", "说得真棒！", "苍龙很欣赏你！", "再来一次！"],
+                    ["像我的盔甲一样坚固！", "说得真好！", "甲龙支持你！", "继续加油！"],
+                    ["双脊龙觉得你很棒！", "说得真好！", "再来一句吧！", "太厉害了！"]
+                ];
+                
+                // 角色回应
+                setTimeout(() => {
+                    const charResponses = responses[currentCharIndex];
+                    const randomResponse = charResponses[Math.floor(Math.random() * charResponses.length)];
+                    dinoSpeech.querySelector('p').textContent = randomResponse;
+                    
+                    // 角色动画效果
+                    dinoImage.classList.add('scale-105');
+                    setTimeout(() => {
+                        dinoImage.classList.remove('scale-105');
+                    }, 500);
+                }, 1000);
+            }
+            
+            // 设置模态框控制
+            settingsBtn.addEventListener('click', function() {
+                settingsModal.classList.remove('hidden');
+            });
+            
+            closeSettingsBtn.addEventListener('click', function() {
+                settingsModal.classList.add('hidden');
+            });
+            
+            settingsModal.addEventListener('click', function(e) {
+                if (e.target === settingsModal) {
+                    settingsModal.classList.add('hidden');
+                }
+            });
+            
+            // 帮助模态框控制
+            helpBtn.addEventListener('click', function() {
+                helpModal.classList.remove('hidden');
+            });
+            
+            closeHelpBtn.addEventListener('click', function() {
+                helpModal.classList.add('hidden');
+            });
+            
+            helpModal.addEventListener('click', function(e) {
+                if (e.target === helpModal) {
+                    helpModal.classList.add('hidden');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+    

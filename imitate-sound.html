@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>模仿声音 - 恐龙伙伴</title>
+    <!-- 引入Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <!-- 配置Tailwind自定义颜色和字体 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4F7942',
+                        secondary: '#F9A826',
+                        accent: '#8E24AA',
+                    },
+                    fontFamily: {
+                        rounded: ['Comic Sans MS', 'Bubblegum Sans', 'cursive'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .button-bounce {
+                transition: transform 0.2s;
+            }
+            .button-bounce:hover {
+                transform: scale(1.05);
+            }
+            .float-animation {
+                animation: float 3s ease-in-out infinite;
+            }
+            @keyframes float {
+                0% { transform: translateY(0px); }
+                50% { transform: translateY(-10px); }
+                100% { transform: translateY(0px); }
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-green-50 to-blue-50 font-rounded min-h-screen">
+    <!-- 顶部导航 -->
+    <header class="bg-primary text-white shadow-md">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <i class="fa fa-dragon text-2xl" aria-hidden="true"></i>
+                <h1 class="text-xl font-bold">恐龙伙伴</h1>
+            </div>
+            <button id="backBtn" class="flex items-center gap-1 bg-white/20 px-3 py-1 rounded-full hover:bg-white/30 transition-colors">
+                <i class="fa fa-arrow-left" aria-hidden="true"></i>
+                <span>返回主页</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-6">
+        <div class="text-center mb-6">
+            <h2 class="text-2xl font-bold text-primary">模仿声音游戏</h2>
+            <p class="text-gray-600">跟着<span id="dinoName">恐龙</span>一起学发声吧！</p>
+        </div>
+        
+        <div class="max-w-2xl mx-auto bg-white rounded-3xl shadow-lg p-6 mb-8">
+            <!-- 恐龙区域 -->
+            <div class="flex justify-center mb-8">
+                <div class="relative w-48 h-48 md:w-64 md:h-64">
+                    <img id="dinoImage" src="奶龙.png" alt="恐龙形象" class="w-full h-full object-contain float-animation">
+                    <div id="dinoSpeech" class="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/3 bg-white p-3 rounded-3xl shadow-lg max-w-[150px]">
+                        <p class="text-center text-sm">听我怎么叫，然后模仿我！</p>
+                        <div class="absolute -bottom-3 left-1/2 transform -translate-x-1/2 w-6 h-6 bg-white rotate-45"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 声音选项 -->
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <button class="sound-btn bg-primary/10 rounded-2xl p-4 flex flex-col items-center hover:bg-primary/20 transition-colors">
+                    <i class="fa fa-volume-up text-primary text-2xl mb-2" aria-hidden="true"></i>
+                    <span>动物叫声</span>
+                </button>
+                <button class="sound-btn bg-secondary/10 rounded-2xl p-4 flex flex-col items-center hover:bg-secondary/20 transition-colors">
+                    <i class="fa fa-music text-secondary text-2xl mb-2" aria-hidden="true"></i>
+                    <span>音乐音符</span>
+                </button>
+                <button class="sound-btn bg-accent/10 rounded-2xl p-4 flex flex-col items-center hover:accent/20 transition-colors">
+                    <i class="fa fa-comment text-accent text-2xl mb-2" aria-hidden="true"></i>
+                    <span>简单词语</span>
+                </button>
+                <button class="sound-btn bg-blue-100 rounded-2xl p-4 flex flex-col items-center hover:bg-blue-200 transition-colors">
+                    <i class="fa fa-microphone text-blue-500 text-2xl mb-2" aria-hidden="true"></i>
+                    <span>自由发声</span>
+                </button>
+            </div>
+            
+            <!-- 操作区域 -->
+            <div class="flex flex-col items-center gap-4">
+                <button id="playSoundBtn" class="bg-primary text-white px-6 py-3 rounded-full flex items-center gap-2 shadow-lg button-bounce">
+                    <i class="fa fa-play" aria-hidden="true"></i>
+                    <span>听恐龙发声</span>
+                </button>
+                
+                <button id="recordSoundBtn" class="bg-secondary text-white px-6 py-3 rounded-full flex items-center gap-2 shadow-lg button-bounce">
+                    <i class="fa fa-microphone" aria-hidden="true"></i>
+                    <span>模仿录音</span>
+                </button>
+                
+                <div id="soundWave" class="w-full h-16 flex items-center justify-center gap-2 hidden">
+                    <div class="w-3 h-8 bg-primary rounded-full animate-pulse"></div>
+                    <div class="w-3 h-16 bg-primary rounded-full animate-pulse" style="animation-delay: 0.2s"></div>
+                    <div class="w-3 h-12 bg-primary rounded-full animate-pulse" style="animation-delay: 0.4s"></div>
+                    <div class="w-3 h-14 bg-primary rounded-full animate-pulse" style="animation-delay: 0.6s"></div>
+                    <div class="w-3 h-10 bg-primary rounded-full animate-pulse" style="animation-delay: 0.8s"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 进度展示 -->
+        <div class="max-w-2xl mx-auto bg-white rounded-3xl shadow-lg p-4">
+            <h3 class="text-center font-bold text-primary mb-2">今日进度</h3>
+            <div class="flex items-center gap-2">
+                <div class="w-full bg-gray-200 rounded-full h-4">
+                    <div class="bg-accent h-4 rounded-full" style="width: 35%"></div>
+                </div>
+                <span class="text-sm whitespace-nowrap">3/8</span>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-primary text-white py-4 mt-8">
+        <div class="container mx-auto px-4 text-center text-sm">
+            <p>恐龙伙伴 © 2023 - 自闭症儿童语言训练系统</p>
+        </div>
+    </footer>
+
+    <script>
+        // 恐龙角色数据 - 与主页面保持一致
+        const characters = [
+            {
+                id: 1,
+                name: "奶龙",
+                alt: "可爱的奶龙形象",
+                image: "奶龙.png"
+            },
+            {
+                id: 2,
+                name: "霸王龙",
+                alt: "凶猛的霸王龙形象",
+                image: "霸王龙.png"
+            },
+            {
+                id: 3,
+                name: "腕龙",
+                alt: "长长的脖子的腕龙形象",
+                image: "腕龙.png"
+            },
+            {
+                id: 4,
+                name: "三角龙",
+                alt: "头上有三只角的三角龙形象",
+                image: "三角龙.png"
+            },
+            {
+                id: 5,
+                name: "副栉龙",
+                alt: "头上有头冠的副栉龙形象",
+                image: "副栉龙.png"
+            },
+            {
+                id: 6,
+                name: "翼龙",
+                alt: "会飞的翼龙形象",
+                image: "翼龙.png"
+            },
+            {
+                id: 7,
+                name: "苍龙",
+                alt: "水中的苍龙形象",
+                image: "苍龙.png"
+            },
+            {
+                id: 8,
+                name: "甲龙",
+                alt: "身上有硬壳的甲龙形象",
+                image: "甲龙.png"
+            },
+            {
+                id: 9,
+                name: "双脊龙",
+                alt: "头上有两个头冠的双脊龙形象",
+                image: "双脊龙.png"
+            }
+        ];
+
+        // 页面加载时获取并显示选中的恐龙
+        document.addEventListener('DOMContentLoaded', function() {
+            // 从localStorage获取选中的恐龙索引
+            const selectedDinoIndex = localStorage.getItem('selectedDinoIndex') || 0;
+            const selectedDino = characters[selectedDinoIndex];
+            
+            // 更新页面上的恐龙信息
+            const dinoImage = document.getElementById('dinoImage');
+            const dinoName = document.getElementById('dinoName');
+            const dinoSpeech = document.getElementById('dinoSpeech');
+            
+            if (dinoImage && selectedDino) {
+                dinoImage.src = selectedDino.image;
+                dinoImage.alt = selectedDino.alt;
+            }
+            
+            if (dinoName && selectedDino) {
+                dinoName.textContent = selectedDino.name;
+            }
+            
+            // 设置返回按钮事件
+            document.getElementById('backBtn').addEventListener('click', function() {
+                window.location.href = "index.html";
+            });
+            
+            // 声音按钮事件
+            const soundBtns = document.querySelectorAll('.sound-btn');
+            soundBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    soundBtns.forEach(b => b.classList.remove('ring-2', 'ring-primary'));
+                    this.classList.add('ring-2', 'ring-primary');
+                });
+            });
+            
+            // 播放声音按钮事件
+            const playSoundBtn = document.getElementById('playSoundBtn');
+            const recordSoundBtn = document.getElementById('recordSoundBtn');
+            const soundWave = document.getElementById('soundWave');
+            
+            playSoundBtn.addEventListener('click', function() {
+                soundWave.classList.remove('hidden');
+                soundWave.classList.add('flex');
+                
+                // 更新恐龙对话
+                dinoSpeech.querySelector('p').textContent = "听好啦！嗷呜~";
+                
+                // 3秒后停止动画
+                setTimeout(() => {
+                    soundWave.classList.remove('flex');
+                    soundWave.classList.add('hidden');
+                    dinoSpeech.querySelector('p').textContent = "现在轮到你啦！";
+                }, 3000);
+            });
+            
+            // 录音按钮事件
+            recordSoundBtn.addEventListener('click', function() {
+                soundWave.classList.remove('hidden');
+                soundWave.classList.add('flex');
+                
+                // 更新恐龙对话
+                dinoSpeech.querySelector('p').textContent = "我在听哦~";
+                
+                // 5秒后停止动画
+                setTimeout(() => {
+                    soundWave.classList.remove('flex');
+                    soundWave.classList.add('hidden');
+                    dinoSpeech.querySelector('p').textContent = "真棒！再来一次吧！";
+                }, 5000);
+            });
+        });
+    </script>
+</body>
+</html>
+    

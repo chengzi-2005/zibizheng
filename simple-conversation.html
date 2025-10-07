@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>简单对话 - 恐龙伙伴</title>
+    <!-- 引入Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <!-- 配置Tailwind自定义颜色和字体 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4F7942',
+                        secondary: '#F9A826',
+                        accent: '#8E24AA',
+                    },
+                    fontFamily: {
+                        rounded: ['Comic Sans MS', 'Bubblegum Sans', 'cursive'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .button-bounce {
+                transition: transform 0.2s;
+            }
+            .button-bounce:hover {
+                transform: scale(1.05);
+            }
+            .float-animation {
+                animation: float 3s ease-in-out infinite;
+            }
+            @keyframes float {
+                0% { transform: translateY(0px); }
+                50% { transform: translateY(-10px); }
+                100% { transform: translateY(0px); }
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-green-50 to-blue-50 font-rounded min-h-screen">
+    <!-- 顶部导航 -->
+    <header class="bg-primary text-white shadow-md">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <i class="fa fa-dragon text-2xl" aria-hidden="true"></i>
+                <h1 class="text-xl font-bold">恐龙伙伴</h1>
+            </div>
+            <button id="backBtn" class="flex items-center gap-1 bg-white/20 px-3 py-1 rounded-full hover:bg-white/30 transition-colors">
+                <i class="fa fa-arrow-left" aria-hidden="true"></i>
+                <span>返回主页</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-6">
+        <div class="text-center mb-6">
+            <h2 class="text-2xl font-bold text-primary">简单对话</h2>
+            <p class="text-gray-600">和<span id="dinoName">恐龙</span>聊聊天吧！</p>
+        </div>
+        
+        <div class="max-w-2xl mx-auto flex flex-col md:flex-row gap-6 items-center">
+            <!-- 恐龙区域 -->
+            <div class="w-full md:w-1/3 flex justify-center">
+                <div class="relative w-48 h-48">
+                    <img id="dinoImage" src="奶龙.png" alt="恐龙形象" class="w-full h-full object-contain float-animation">
+                    <div id="dinoSpeech" class="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/3 bg-white p-3 rounded-3xl shadow-lg max-w-[150px]">
+                        <p class="text-center text-sm">你今天开心吗？</p>
+                        <div class="absolute -bottom-3 left-1/2 transform -translate-x-1/2 w-6 h-6 bg-white rotate-45"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 对话区域 -->
+            <div class="w-full md:w-2/3 bg-white rounded-3xl shadow-lg p-6">
+                <h3 class="text-center font-bold text-primary mb-4">选择话题</h3>
+                
+                <!-- 话题选择 -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+                    <button class="topic-btn bg-primary/10 rounded-2xl p-3 text-left hover:bg-primary/20 transition-colors">
+                        <span>今天吃了什么？</span>
+                    </button>
+                    <button class="topic-btn bg-primary/10 rounded-2xl p-3 text-left hover:bg-primary/20 transition-colors">
+                        <span>你喜欢什么颜色？</span>
+                    </button>
+                    <button class="topic-btn bg-primary/10 rounded-2xl p-3 text-left hover:bg-primary/20 transition-colors">
+                        <span>我们玩什么游戏？</span>
+                    </button>
+                    <button class="topic-btn bg-primary/10 rounded-2xl p-3 text-left hover:bg-primary/20 transition-colors">
+                        <span>今天天气怎么样？</span>
+                    </button>
+                </div>
+                
+                <!-- 自由输入 -->
+                <div class="mb-4">
+                    <label class="block text-gray-600 mb-2">或者直接输入：</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="userInput" placeholder="输入你想说的话..." 
+                               class="flex-1 px-4 py-2 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary">
+                        <button id="sendBtn" class="bg-secondary text-white p-2 rounded-full shadow button-bounce">
+                            <i class="fa fa-paper-plane" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 对话历史 -->
+                <div class="bg-gray-50 rounded-2xl p-3 h-32 overflow-y-auto">
+                    <div class="flex flex-col gap-2" id="chatHistory">
+                        <div class="flex">
+                            <div class="bg-primary/10 rounded-2xl rounded-tl-none px-3 py-1 text-sm max-w-[80%]">
+                                你好呀！很高兴见到你！
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-primary text-white py-4 mt-8">
+        <div class="container mx-auto px-4 text-center text-sm">
+            <p>恐龙伙伴 © 2023 - 自闭症儿童语言训练系统</p>
+        </div>
+    </footer>
+
+    <script>
+        // 恐龙角色数据 - 与主页面保持一致
+        const characters = [
+            {
+                id: 1,
+                name: "奶龙",
+                alt: "可爱的奶龙形象",
+                image: "奶龙.png",
+                responses: {
+                    "今天吃了什么？": "我喜欢吃青草和树叶，你呢？",
+                    "你喜欢什么颜色？": "我喜欢绿色，像草地上的颜色一样！",
+                    "我们玩什么游戏？": "我想玩捉迷藏，你觉得怎么样？",
+                    "今天天气怎么样？": "今天天气很好，适合出去玩！"
+                }
+            },
+            {
+                id: 2,
+                name: "霸王龙",
+                alt: "凶猛的霸王龙形象",
+                image: "霸王龙.png",
+                responses: {
+                    "今天吃了什么？": "我喜欢吃肉类，嗷呜！",
+                    "你喜欢什么颜色？": "我喜欢红色，像火焰一样！",
+                    "我们玩什么游戏？": "来玩追逐游戏吧，我跑得很快！",
+                    "今天天气怎么样？": "今天很适合打猎，天气不错！"
+                }
+            },
+            {
+                id: 3,
+                name: "腕龙",
+                alt: "长长的脖子的腕龙形象",
+                image: "腕龙.png",
+                responses: {
+                    "今天吃了什么？": "我吃了很多树叶，高处的树叶最鲜嫩！",
+                    "你喜欢什么颜色？": "我喜欢棕色，像大树一样稳重！",
+                    "我们玩什么游戏？": "我们比赛谁够得到高处的东西吧！",
+                    "今天天气怎么样？": "天气晴朗，我能看到很远的地方！"
+                }
+            },
+            {
+                id: 4,
+                name: "三角龙",
+                alt: "头上有三只角的三角龙形象",
+                image: "三角龙.png",
+                responses: {
+                    "今天吃了什么？": "我吃了很多蕨类植物，很美味！",
+                    "你喜欢什么颜色？": "我喜欢黄色，像阳光一样温暖！",
+                    "我们玩什么游戏？": "我们玩碰撞游戏吧，我的角很坚固！",
+                    "今天天气怎么样？": "天气很好，适合在草原上散步！"
+                }
+            },
+            {
+                id: 5,
+                name: "副栉龙",
+                alt: "头上有头冠的副栉龙形象",
+                image: "副栉龙.png",
+                responses: {
+                    "今天吃了什么？": "我吃了很多植物，很健康！",
+                    "你喜欢什么颜色？": "我喜欢蓝色，像天空一样广阔！",
+                    "我们玩什么游戏？": "我们比赛谁的声音更好听吧！",
+                    "今天天气怎么样？": "天气不错，适合唱歌！"
+                }
+            },
+            {
+                id: 6,
+                name: "翼龙",
+                alt: "会飞的翼龙形象",
+                image: "翼龙.png",
+                responses: {
+                    "今天吃了什么？": "我吃了一些小鱼，从水面上抓到的！",
+                    "你喜欢什么颜色？": "我喜欢白色，像云朵一样！",
+                    "我们玩什么游戏？": "我们比赛谁飞得高吧！",
+                    "今天天气怎么样？": "风力正好，很适合飞行！"
+                }
+            },
+            {
+                id: 7,
+                name: "苍龙",
+                alt: "水中的苍龙形象",
+                image: "苍龙.png",
+                responses: {
+                    "今天吃了什么？": "我吃了很多海鲜，很新鲜！",
+                    "你喜欢什么颜色？": "我喜欢蓝色，像大海一样！",
+                    "我们玩什么游戏？": "我们比赛谁游得快吧！",
+                    "今天天气怎么样？": "水面很平静，适合游泳！"
+                }
+            },
+            {
+                id: 8,
+                name: "甲龙",
+                alt: "身上有硬壳的甲龙形象",
+                image: "甲龙.png",
+                responses: {
+                    "今天吃了什么？": "我吃了很多低矮的植物！",
+                    "你喜欢什么颜色？": "我喜欢灰色，像石头一样坚固！",
+                    "我们玩什么游戏？": "我们玩撞击游戏吧，我的壳很硬！",
+                    "今天天气怎么样？": "天气很好，适合在地上打滚！"
+                }
+            },
+            {
+                id: 9,
+                name: "双脊龙",
+                alt: "头上有两个头冠的双脊龙形象",
+                image: "双脊龙.png",
+                responses: {
+                    "今天吃了什么？": "我吃了一些小动物，很美味！",
+                    "你喜欢什么颜色？": "我喜欢紫色，很特别的颜色！",
+                    "我们玩什么游戏？": "我们玩寻找食物的游戏吧！",
+                    "今天天气怎么样？": "天气不错，适合外出活动！"
+                }
+            }
+        ];
+
+        // 通用回应，当没有特定回应时使用
+        const generalResponses = [
+            "我明白了！",
+            "真有趣！",
+            "能再告诉我更多吗？",
+            "我不太明白，可以再说一次吗？",
+            "太棒了！"
+        ];
+
+        // 页面加载时获取并显示选中的恐龙
+        document.addEventListener('DOMContentLoaded', function() {
+            // 从localStorage获取选中的恐龙索引
+            const selectedDinoIndex = localStorage.getItem('selectedDinoIndex') || 0;
+            const selectedDino = characters[selectedDinoIndex];
+            
+            // 更新页面上的恐龙信息
+            const dinoImage = document.getElementById('dinoImage');
+            const dinoName = document.getElementById('dinoName');
+            
+            if (dinoImage && selectedDino) {
+                dinoImage.src = selectedDino.image;
+                dinoImage.alt = selectedDino.alt;
+            }
+            
+            if (dinoName && selectedDino) {
+                dinoName.textContent = selectedDino.name;
+            }
+            
+            // 设置返回按钮事件
+            document.getElementById('backBtn').addEventListener('click', function() {
+                window.location.href = "index.html";
+            });
+            
+            // 话题按钮事件
+            const topicBtns = document.querySelectorAll('.topic-btn');
+            const chatHistory = document.getElementById('chatHistory');
+            const dinoSpeech = document.getElementById('dinoSpeech');
+            
+            topicBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const topic = this.querySelector('span').textContent;
+                    
+                    // 添加用户消息到对话历史
+                    const userMessage = document.createElement('div');
+                    userMessage.className = "flex justify-end";
+                    userMessage.innerHTML = `<div class="bg-secondary/20 rounded-2xl rounded-tr-none px-3 py-1 text-sm max-w-[80%]">${topic}</div>`;
+                    chatHistory.appendChild(userMessage);
+                    
+                    // 滚动到底部
+                    chatHistory.scrollTop = chatHistory.scrollHeight;
+                    
+                    // 更新恐龙对话气泡
+                    dinoSpeech.querySelector('p').textContent = "让我想想...";
+                    
+                    // 延迟后显示恐龙回应
+                    setTimeout(() => {
+                        // 获取恐龙的回应
+                        let response = "";
+                        if (selectedDino.responses && selectedDino.responses[topic]) {
+                            response = selectedDino.responses[topic];
+                        } else {
+                            // 如果没有特定回应，使用通用回应
+                            response = generalResponses[Math.floor(Math.random() * generalResponses.length)];
+                        }
+                        
+                        // 添加恐龙回应到对话历史
+                        const dinoMessage = document.createElement('div');
+                        dinoMessage.className = "flex";
+                        dinoMessage.innerHTML = `<div class="bg-primary/10 rounded-2xl rounded-tl-none px-3 py-1 text-sm max-w-[80%]">${response}</div>`;
+                        chatHistory.appendChild(dinoMessage);
+                        
+                        // 更新恐龙对话气泡
+                        dinoSpeech.querySelector('p').textContent = response;
+                        
+                        // 滚动到底部
+                        chatHistory.scrollTop = chatHistory.scrollHeight;
+                    }, 1000);
+                });
+            });
+            
+            // 发送按钮事件
+            const sendBtn = document.getElementById('sendBtn');
+            const userInput = document.getElementById('userInput');
+            
+            sendBtn.addEventListener('click', sendMessage);
+            userInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+            
+            function sendMessage() {
+                const message = userInput.value.trim();
+                if (!message) return;
+                
+                // 添加用户消息到对话历史
+                const userMessage = document.createElement('div');
+                userMessage.className = "flex justify-end";
+                userMessage.innerHTML = `<div class="bg-secondary/20 rounded-2xl rounded-tr-none px-3 py-1 text-sm max-w-[80%]">${message}</div>`;
+                chatHistory.appendChild(userMessage);
+                
+                // 清空输入框
+                userInput.value = "";
+                
+                // 滚动到底部
+                chatHistory.scrollTop = chatHistory.scrollHeight;
+                
+                // 更新恐龙对话气泡
+                dinoSpeech.querySelector('p').textContent = "让我想想...";
+                
+                // 延迟后显示恐龙回应
+                setTimeout(() => {
+                    // 使用通用回应
+                    const response = generalResponses[Math.floor(Math.random() * generalResponses.length)];
+                    
+                    // 添加恐龙回应到对话历史
+                    const dinoMessage = document.createElement('div');
+                    dinoMessage.className = "flex";
+                    dinoMessage.innerHTML = `<div class="bg-primary/10 rounded-2xl rounded-tl-none px-3 py-1 text-sm max-w-[80%]">${response}</div>`;
+                    chatHistory.appendChild(dinoMessage);
+                    
+                    // 更新恐龙对话气泡
+                    dinoSpeech.querySelector('p').textContent = response;
+                    
+                    // 滚动到底部
+                    chatHistory.scrollTop = chatHistory.scrollHeight;
+                }, 1000);
+            }
+        });
+    </script>
+</body>
+</html>
+    
